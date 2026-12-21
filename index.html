@@ -1,387 +1,698 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
-  <meta name="description" content="Offline-Rechner für alkoholische Gärung, Stammwürze, Alkoholgehalt und Restzucker.">
-  <title>GärRechner Pro</title>
-  <link rel="manifest" href="manifest.json">
-  <style>
-    :root {
-      --bg-main: #0b1120;
-      --bg-card: #162032;
-      --bg-input: #0f172a;
-      --border: #283548;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-hover: #d97706;
-      --accent-text: #0b1120;
-      --danger: #ef4444;
-      --success: #10b981;
-      --radius: 14px;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<meta name="description" content="Offline-Rechner für alkoholische Gärung, Stammwürze, Alkoholgehalt und Restzucker.">
+<title>GärRechner Pro</title>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      line-height: 1.45;
-      padding: 16px;
-      padding-bottom: 48px;
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    header h1 {
-      font-size: 1.4rem;
-      font-weight: 800;
-      color: var(--accent);
-      letter-spacing: -0.02em;
-    }
-
-    .badge-offline {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--success);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-
-    .results-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 20px;
-      position: sticky;
-      top: 8px;
-      z-index: 20;
-      background: rgba(11, 17, 32, 0.92);
-      backdrop-filter: blur(8px);
-      padding: 8px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-    }
-
-    .stat-box {
-      background: var(--bg-card);
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      text-align: center;
-    }
-
-    .stat-box.highlight {
-      border-color: var(--accent);
-      background: linear-gradient(145deg, #1e293b, #231f18);
-    }
-
-    .stat-label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .stat-value {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .stat-box.highlight .stat-value {
-      color: var(--accent);
-    }
-
-    .stat-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    select, input[type="number"], input[type="text"] {
-      width: 100%;
-      min-height: 48px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--text-main);
-      font-size: 1rem;
-      padding: 10px 14px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    select:focus, input:focus {
-      border-color: var(--accent);
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    button {
-      min-height: 48px;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 10px 16px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.1s, opacity 0.2s;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      width: 100%;
-    }
-
-    .btn-secondary {
-      background: #243249;
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    .btn-small {
-      min-height: 38px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      color: var(--danger);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      min-width: 48px;
-      padding: 0;
-    }
-
-    .sugar-row {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 48px;
-      gap: 8px;
-      margin-bottom: 10px;
-      align-items: center;
-    }
-
-    .custom-drawer {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border);
-      display: none;
-    }
-
-    .custom-drawer.open {
-      display: block;
-    }
-
-    .custom-grid {
-      display: grid;
-      grid-template-columns: 1.4fr 0.8fr auto;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .recipe-item {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .recipe-info h4 {
-      font-size: 0.98rem;
-      color: var(--text-main);
-    }
-
-    .recipe-info p {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .recipe-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .warning-text {
-      font-size: 0.8rem;
-      color: var(--accent);
-      margin-top: 8px;
-      display: none;
-    }
-
-    @media (max-width: 420px) {
-      .sugar-row {
-        grid-template-columns: 1fr 95px 44px;
-      }
-      .custom-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+<style>
+:root {
+  --bg-main:#0b1120;
+  --bg-card:#162032;
+  --bg-input:#0f172a;
+  --border:#283548;
+  --text-main:#f8fafc;
+  --text-muted:#94a3b8;
+  --accent:#f59e0b;
+  --accent-text:#0b1120;
+  --danger:#ef4444;
+  --success:#10b981;
+  --radius:14px;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+  font-family:Arial,sans-serif;
+  background:var(--bg-main);
+  color:var(--text-main);
+  line-height:1.45;
+  padding:16px;
+  padding-bottom:48px;
+  max-width:720px;
+  margin:auto;
+}
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--border);
+}
+h1 {font-size:1.4rem;color:var(--accent)}
+.badge-offline {
+  font-size:.75rem;
+  padding:4px 10px;
+  border-radius:999px;
+  background:rgba(16,185,129,.15);
+  color:var(--success);
+}
+.results-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin-bottom:20px;
+  position:sticky;
+  top:8px;
+  z-index:20;
+  background:rgba(11,17,32,.96);
+  padding:8px;
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+}
+.stat-box {
+  background:var(--bg-card);
+  padding:12px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  text-align:center;
+}
+.stat-box.highlight {border-color:var(--accent)}
+.stat-label {
+  font-size:.75rem;
+  text-transform:uppercase;
+  color:var(--text-muted);
+}
+.stat-value {font-size:1.35rem;font-weight:800}
+.highlight .stat-value {color:var(--accent)}
+.stat-sub {font-size:.78rem;color:var(--text-muted)}
+.card {
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px;
+  margin-bottom:16px;
+}
+.card-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:12px;
+}
+.card-title {font-size:1.05rem;font-weight:700}
+label {
+  display:block;
+  font-size:.85rem;
+  color:var(--text-muted);
+  margin-bottom:6px;
+}
+select,input[type="number"],input[type="text"] {
+  width:100%;
+  min-height:46px;
+  background:var(--bg-input);
+  border:1px solid var(--border);
+  border-radius:10px;
+  color:var(--text-main);
+  font-size:1rem;
+  padding:10px;
+  outline:none;
+}
+input:focus,select:focus {border-color:var(--accent)}
+.row-2 {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+button {
+  min-height:42px;
+  border:0;
+  border-radius:10px;
+  font-size:.9rem;
+  font-weight:700;
+  cursor:pointer;
+  padding:8px 14px;
+}
+button:active {transform:scale(.98)}
+.btn-primary {
+  background:var(--accent);
+  color:var(--accent-text);
+  width:100%;
+}
+.btn-secondary {
+  background:#243249;
+  color:white;
+  border:1px solid var(--border);
+}
+.btn-small {min-height:36px;padding:6px 10px}
+.btn-danger {
+  background:rgba(239,68,68,.15);
+  color:var(--danger);
+  border:1px solid rgba(239,68,68,.3);
+}
+.sugar-row {
+  display:grid;
+  grid-template-columns:1.4fr 1fr 44px;
+  gap:8px;
+  margin-bottom:10px;
+  align-items:center;
+}
+.custom-drawer {
+  display:none;
+  margin-top:12px;
+  padding-top:12px;
+  border-top:1px dashed var(--border);
+}
+.custom-drawer.open {display:block}
+.custom-grid {
+  display:grid;
+  grid-template-columns:1.4fr .8fr auto;
+  gap:8px;
+  margin-top:8px;
+}
+.recipe-item {
+  background:var(--bg-input);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px;
+  margin-top:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.recipe-info h4 {font-size:.98rem}
+.recipe-info p {font-size:.8rem;color:var(--text-muted)}
+.recipe-actions {display:flex;gap:6px}
+.warning-text {
+  font-size:.8rem;
+  color:var(--accent);
+  margin-top:8px;
+  display:none;
+}
+@media(max-width:420px) {
+  .custom-grid {grid-template-columns:1fr}
+  .card-header {flex-wrap:wrap}
+}
+</style>
 </head>
+
 <body>
 
-  <header>
-    <h1>🍷 GärRechner Pro</h1>
-    <span class="badge-offline" id="netStatus">Offline-bereit</span>
-  </header>
+<header>
+  <h1>🍷 GärRechner Pro</h1>
+  <span class="badge-offline" id="netStatus">Offline-bereit</span>
+</header>
 
-  <section class="results-grid" aria-label="Berechnete Werte">
-    <div class="stat-box highlight">
-      <div class="stat-label">Erwarteter Alkohol</div>
-      <div class="stat-value" id="resAbv">0,0 %</div>
-      <div class="stat-sub" id="resAbvSub">Max. Hefe: 12 %</div>
+<section class="results-grid">
+  <div class="stat-box highlight">
+    <div class="stat-label">Erwarteter Alkohol</div>
+    <div class="stat-value" id="resAbv">0,0 %</div>
+    <div class="stat-sub" id="resAbvSub">Max. Hefe: 12 %</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Stammwürze</div>
+    <div class="stat-value" id="resOechsle">0 °Oe</div>
+    <div class="stat-sub" id="resSg">SG 1.000</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Gesamtzucker</div>
+    <div class="stat-value" id="resTotalSugar">0 g/l</div>
+    <div class="stat-sub" id="resTotalSugarAbs">0 g gesamt</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Restzucker (ca.)</div>
+    <div class="stat-value" id="resResidual">0 g/l</div>
+    <div class="stat-sub" id="resTaste">Trocken</div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <span class="card-title">1. Basis & Ansatzmenge</span>
+    <button class="btn-secondary btn-small" onclick="toggleDrawer('drawerLiquid')">+ Eigene Basis</button>
+  </div>
+
+  <div class="row-2">
+    <div>
+      <label for="volumeInput">Gesamtmenge (Liter)</label>
+      <input type="number" id="volumeInput" value="10" min="0.1" step="0.1">
     </div>
-    <div class="stat-box">
-      <div class="stat-label">Stammwürze</div>
-      <div class="stat-value" id="resOechsle">0 °Oe</div>
-      <div class="stat-sub" id="resSg">SG 1.000</div>
+    <div>
+      <label for="liquidSelect">Flüssigkeit</label>
+      <select id="liquidSelect"></select>
     </div>
-    <div class="stat-box">
-      <div class="stat-label">Gesamtzucker</div>
-      <div class="stat-value" id="resTotalSugar">0 g/l</div>
-      <div class="stat-sub" id="resTotalSugarAbs">0 g gesamt</div>
+  </div>
+
+  <div class="custom-drawer" id="drawerLiquid">
+    <label>Neue Flüssigkeit speichern</label>
+    <div class="custom-grid">
+      <input type="text" id="newLiquidName" placeholder="z.B. Birnensaft">
+      <input type="number" id="newLiquidSugar" placeholder="Zucker g/l" min="0">
+      <button class="btn-primary" onclick="addCustomLiquid()">Speichern</button>
     </div>
-    <div class="stat-box">
-      <div class="stat-label">Restzucker (ca.)</div>
-      <div class="stat-value" id="resResidual">0 g/l</div>
-      <div class="stat-sub" id="resTaste">Trocken</div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <span class="card-title">2. Zuckerzugabe</span>
+    <button class="btn-secondary btn-small" onclick="toggleDrawer('drawerSugar')">+ Eigener Zucker</button>
+  </div>
+
+  <div id="sugarList"></div>
+
+  <button class="btn-secondary" style="width:100%" onclick="addSugarRow()">
+    + Weitere Zuckerart hinzufügen
+  </button>
+
+  <div class="custom-drawer" id="drawerSugar">
+    <label>Neue Zuckerart speichern</label>
+    <div class="custom-grid">
+      <input type="text" id="newSugarName" placeholder="z.B. Agavendicksaft">
+      <input type="number" id="newSugarFerm" placeholder="Vergärbar %" min="1" max="100">
+      <button class="btn-primary" onclick="addCustomSugar()">Speichern</button>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="card">
-    <div class="card-header">
-      <span class="card-title">1. Basis & Ansatzmenge</span>
-      <button type="button" class="btn-secondary btn-small" onclick="toggleDrawer('drawerLiquid')">+ Eigene Basis</button>
+<section class="card">
+  <div class="card-header">
+    <span class="card-title">3. Hefestamm</span>
+    <button class="btn-secondary btn-small" onclick="toggleDrawer('drawerYeast')">+ Eigene Hefe</button>
+  </div>
+
+  <label for="yeastSelect">Hefe & Alkoholtoleranz (% Vol.)</label>
+  <select id="yeastSelect"></select>
+  <p class="warning-text" id="yeastLimitWarning">
+    ⚠️ Zucker übersteigt Hefetoleranz – es bleibt süßer Restzucker übrig.
+  </p>
+
+  <div class="custom-drawer" id="drawerYeast">
+    <label>Neuen Hefestamm speichern</label>
+    <div class="custom-grid">
+      <input type="text" id="newYeastName" placeholder="z.B. Weinhefe">
+      <input type="number" id="newYeastTol" placeholder="Alkoholtoleranz %" min="1" max="25">
+      <button class="btn-primary" onclick="addCustomYeast()">Speichern</button>
     </div>
+  </div>
+</section>
 
-    <div class="row-2">
-      <div>
-        <label for="volumeInput">Gesamtmenge (Liter)</label>
-        <input type="number" id="volumeInput" value="10" min="0.1" step="0.1" inputmode="decimal">
-      </div>
-      <div>
-        <label for="liquidSelect">Flüssigkeit (g/l Zucker)</label>
-        <select id="liquidSelect"></select>
-      </div>
-    </div>
+<section class="card">
+  <div class="card-header">
+    <span class="card-title">4. Rezepte speichern & laden</span>
+  </div>
 
-    <div class="custom-drawer" id="drawerLiquid">
-      <label>Neue Flüssigkeit dauerhaft speichern</label>
-      <div class="custom-grid">
-        <input type="text" id="newLiquidName" placeholder="z.B. Birnensaft">
-        <input type="number" id="newLiquidSugar" placeholder="g/l" min="0" step="1" inputmode="decimal">
-        <button type="button" class="btn-primary" onclick="addCustomLiquid()">Speichern</button>
-      </div>
-    </div>
-  </section>
+  <label for="recipeNameInput">Rezeptname</label>
+  <div class="row-2">
+    <input type="text" id="recipeNameInput" placeholder="z.B. Apfelwein">
+    <button class="btn-primary" onclick="saveRecipe()">Speichern</button>
+  </div>
 
-  <section class="card">
-    <div class="card-header">
-      <span class="card-title">2. Zuckerzugabe</span>
-      <button type="button" class="btn-secondary btn-small" onclick="toggleDrawer('drawerSugar')">+ Eigener Zucker</button>
-    </div>
+  <div id="recipeList"></div>
+</section>
 
-    <div id="sugarList"></div>
+<script>
+"use strict";
 
-    <button type="button" class="btn-secondary" style="width:100%; margin-top:4px;" onclick="addSugarRow()">
-      + Weitere Zuckerart hinzufügen
-    </button>
+const DEFAULT_LIQUIDS = [
+  {id:"water",name:"Wasser",sugar:0},
+  {id:"apple",name:"Apfelsaft",sugar:110},
+  {id:"grape",name:"Traubensaft",sugar:160},
+  {id:"cherry",name:"Kirschsaft",sugar:125}
+];
 
-    <div class="custom-drawer" id="drawerSugar">
-      <label>Neue Zuckerart dauerhaft speichern</label>
-      <div class="custom-grid">
-        <input type="text" id="newSugarName" placeholder="z.B. Agavendicksaft">
-        <input type="number" id="newSugarFerm" placeholder="% vergärbar" min="1" max="100" step="1" inputmode="decimal">
-        <button type="button" class="btn-primary" onclick="addCustomSugar()">Speichern</button>
-      </div>
-    </div>
-  </section>
+const DEFAULT_SUGARS = [
+  {id:"sucrose",name:"Haushaltszucker",ferm:100},
+  {id:"honey",name:"Honig",ferm:80},
+  {id:"glucose",name:"Traubenzucker",ferm:91},
+  {id:"brown",name:"Brauner Zucker",ferm:96}
+];
 
-  <section class="card">
-    <div class="card-header">
-      <span class="card-title">3. Hefestamm</span>
-      <button type="button" class="btn-secondary btn-small" onclick="toggleDrawer('drawerYeast')">+ Eigene Hefe</button>
-    </div>
+const DEFAULT_YEASTS = [
+  {id:"baker",name:"Backhefe",tol:11},
+  {id:"cider",name:"Ciderhefe",tol:12},
+  {id:"port",name:"Portweinhefe",tol:16},
+  {id:"champagne",name:"Champagnerhefe",tol:18}
+];
 
-    <label for="yeastSelect">Hefe & Alkoholtoleranz (% Vol.)</label>
-    <select id="yeastSelect"></select>
-    <p class="warning-text" id="yeastLimitWarning">⚠️ Zucker übersteigt Hefetoleranz – es bleibt süßer Restzucker übrig.</p>
+let liquids = [];
+let sugars = [];
+let yeasts = [];
+let recipes = [];
 
-    <div class="custom-drawer" id="drawerYeast">
-      <label>Neuen Hefestamm dauerhaft speichern</label>
-      <div class="custom-grid">
-window.addEventListener('load', () => {
-navigator.serviceWorker.register('./sw.js')
-.then(() => console.log('Service Worker aktiv'))
-.catch(err => console.error('SW Fehler:', err));
-});
+function loadData() {
+  try {
+    liquids = JSON.parse(localStorage.getItem("gaer_liquids")) || [...DEFAULT_LIQUIDS];
+    sugars = JSON.parse(localStorage.getItem("gaer_sugars")) || [...DEFAULT_SUGARS];
+    yeasts = JSON.parse(localStorage.getItem("gaer_yeasts")) || [...DEFAULT_YEASTS];
+    recipes = JSON.parse(localStorage.getItem("gaer_recipes")) || [];
+
+    if (!Array.isArray(liquids)) liquids = [...DEFAULT_LIQUIDS];
+    if (!Array.isArray(sugars)) sugars = [...DEFAULT_SUGARS];
+    if (!Array.isArray(yeasts)) yeasts = [...DEFAULT_YEASTS];
+    if (!Array.isArray(recipes)) recipes = [];
+  } catch(error) {
+    liquids = [...DEFAULT_LIQUIDS];
+    sugars = [...DEFAULT_SUGARS];
+    yeasts = [...DEFAULT_YEASTS];
+    recipes = [];
+  }
 }
+
+function saveData() {
+  try {
+    localStorage.setItem("gaer_liquids",JSON.stringify(liquids));
+    localStorage.setItem("gaer_sugars",JSON.stringify(sugars));
+    localStorage.setItem("gaer_yeasts",JSON.stringify(yeasts));
+    localStorage.setItem("gaer_recipes",JSON.stringify(recipes));
+  } catch(error) {
+    alert("Daten konnten nicht gespeichert werden. Prüfe den Browserspeicher.");
+  }
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function toggleDrawer(id) {
+  document.getElementById(id).classList.toggle("open");
+}
+
+function renderSelects(selectedLiqId,selectedYeastId) {
+  const liqSel = document.getElementById("liquidSelect");
+  const yeastSel = document.getElementById("yeastSelect");
+
+  const currentLiq = selectedLiqId || liqSel.value;
+  const currentYeast = selectedYeastId || yeastSel.value;
+
+  liqSel.innerHTML = liquids.map(l =>
+    `<option value="${escapeHTML(l.id)}">${escapeHTML(l.name)} (${l.sugar} g/l)</option>`
+  ).join("");
+
+  yeastSel.innerHTML = yeasts.map(y =>
+    `<option value="${escapeHTML(y.id)}">${escapeHTML(y.name)} (max. ${y.tol}%)</option>`
+  ).join("");
+
+  if (liquids.some(l => l.id === currentLiq)) liqSel.value = currentLiq;
+  if (yeasts.some(y => y.id === currentYeast)) yeastSel.value = currentYeast;
+
+  document.querySelectorAll(".sugar-type-select").forEach(sel => {
+    const previous = sel.value;
+    sel.innerHTML = sugars.map(s =>
+      `<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)} (${s.ferm}%)</option>`
+    ).join("");
+    if (sugars.some(s => s.id === previous)) sel.value = previous;
+  });
+}
+
+function addSugarRow(sugarId="sucrose",grams=500) {
+  const row = document.createElement("div");
+  row.className = "sugar-row";
+
+  const select = document.createElement("select");
+  select.className = "sugar-type-select";
+  select.innerHTML = sugars.map(s =>
+    `<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)} (${s.ferm}%)</option>`
+  ).join("");
+  select.value = sugarId;
+
+  const input = document.createElement("input");
+  input.type = "number";
+  input.className = "sugar-amount-input";
+  input.value = grams;
+  input.min = "0";
+  input.step = "10";
+  input.placeholder = "Gramm";
+
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "btn-danger";
+  remove.textContent = "✕";
+  remove.title = "Entfernen";
+  remove.addEventListener("click",() => {
+    row.remove();
+    calculate();
+  });
+
+  select.addEventListener("change",calculate);
+  input.addEventListener("input",calculate);
+
+  row.append(select,input,remove);
+  document.getElementById("sugarList").appendChild(row);
+  calculate();
+}
+
+function addCustomLiquid() {
+  const name = document.getElementById("newLiquidName").value.trim();
+  const sugar = parseFloat(document.getElementById("newLiquidSugar").value);
+
+  if (!name || !Number.isFinite(sugar) || sugar < 0) {
+    alert("Bitte Name und gültigen Zuckerwert eingeben.");
+    return;
+  }
+
+  const id = "liq_" + Date.now();
+  liquids.push({id,name,sugar});
+  saveData();
+  renderSelects(id,null);
+
+  document.getElementById("newLiquidName").value = "";
+  document.getElementById("newLiquidSugar").value = "";
+  toggleDrawer("drawerLiquid");
+  calculate();
+}
+
+function addCustomSugar() {
+  const name = document.getElementById("newSugarName").value.trim();
+  const ferm = parseFloat(document.getElementById("newSugarFerm").value);
+
+  if (!name || !Number.isFinite(ferm) || ferm <= 0 || ferm > 100) {
+    alert("Bitte einen Namen und einen Vergärungswert zwischen 1 und 100 eingeben.");
+    return;
+  }
+
+  const id = "sug_" + Date.now();
+  sugars.push({id,name,ferm});
+  saveData();
+  renderSelects();
+
+  document.getElementById("newSugarName").value = "";
+  document.getElementById("newSugarFerm").value = "";
+  toggleDrawer("drawerSugar");
+  calculate();
+}
+
+function addCustomYeast() {
+  const name = document.getElementById("newYeastName").value.trim();
+  const tol = parseFloat(document.getElementById("newYeastTol").value);
+
+  if (!name || !Number.isFinite(tol) || tol <= 0 || tol > 25) {
+    alert("Bitte einen Namen und eine gültige Alkoholtoleranz eingeben.");
+    return;
+  }
+
+  const id = "yst_" + Date.now();
+  yeasts.push({id,name,tol});
+  saveData();
+  renderSelects(null,id);
+
+  document.getElementById("newYeastName").value = "";
+  document.getElementById("newYeastTol").value = "";
+  toggleDrawer("drawerYeast");
+  calculate();
+}
+
+function calculate() {
+  const volume = Math.max(
+    0.1,
+    parseFloat(document.getElementById("volumeInput").value) || 0
+  );
+
+  const liq = liquids.find(l =>
+    l.id === document.getElementById("liquidSelect").value
+  ) || liquids[0];
+
+  const yeast = yeasts.find(y =>
+    y.id === document.getElementById("yeastSelect").value
+  ) || yeasts[0];
+
+  if (!liq || !yeast) return;
+
+  let addedTotalGrams = 0;
+  let addedFermentableGrams = 0;
+
+  document.querySelectorAll(".sugar-row").forEach(row => {
+    const sId = row.querySelector(".sugar-type-select").value;
+    const grams = Math.max(
+      0,
+      parseFloat(row.querySelector(".sugar-amount-input").value) || 0
+    );
+
+    const sugar = sugars.find(s => s.id === sId) || sugars[0];
+
+    if (sugar) {
+      addedTotalGrams += grams;
+      addedFermentableGrams += grams * sugar.ferm / 100;
+    }
+  });
+
+  const baseSugarGrams = liq.sugar * volume;
+  const totalSugarGrams = baseSugarGrams + addedTotalGrams;
+  const totalSugarPerLiter = totalSugarGrams / volume;
+
+  const fermentablePerLiter =
+    (baseSugarGrams + addedFermentableGrams) / volume;
+
+  const nonFermentablePerLiter =
+    Math.max(0,totalSugarPerLiter - fermentablePerLiter);
+
+  const potentialAbv = fermentablePerLiter / 16.8;
+  const actualAbv = Math.min(potentialAbv,yeast.tol);
+
+  const fermentedSugarPerLiter = actualAbv * 16.8;
+
+  const residualSugarPerLiter =
+    nonFermentablePerLiter +
+    Math.max(0,fermentablePerLiter - fermentedSugarPerLiter);
+
+  const oechsle = totalSugarPerLiter / 2.6;
+  const sg = 1 + oechsle / 1000;
+
+  document.getElementById("resAbv").textContent =
+    actualAbv.toFixed(1).replace(".",",") + " %";
+
+  document.getElementById("resAbvSub").textContent =
+    `Max. Hefe: ${yeast.tol} %`;
+
+  document.getElementById("resOechsle").textContent =
+    Math.round(oechsle) + " °Oe";
+
+  document.getElementById("resSg").textContent =
+    "SG " + sg.toFixed(3);
+
+  document.getElementById("resTotalSugar").textContent =
+    Math.round(totalSugarPerLiter) + " g/l";
+
+  document.getElementById("resTotalSugarAbs").textContent =
+    Math.round(totalSugarGrams) + " g gesamt";
+
+  document.getElementById("resResidual").textContent =
+    Math.round(residualSugarPerLiter) + " g/l";
+
+  let taste = "Trocken";
+  if (residualSugarPerLiter > 45) taste = "Süß / Lieblich";
+  else if (residualSugarPerLiter > 18) taste = "Halbtrocken";
+  else if (residualSugarPerLiter > 4) taste = "Feinherb";
+
+  document.getElementById("resTaste").textContent = taste;
+
+  document.getElementById("yeastLimitWarning").style.display =
+    potentialAbv > yeast.tol ? "block" : "none";
+}
+
+function saveRecipe() {
+  const name = document.getElementById("recipeNameInput").value.trim();
+
+  if (!name) {
+    alert("Bitte einen Rezeptnamen eingeben.");
+    return;
+  }
+
+  const sugarEntries = [...document.querySelectorAll(".sugar-row")].map(row => ({
+    id:row.querySelector(".sugar-type-select").value,
+    grams:parseFloat(row.querySelector(".sugar-amount-input").value) || 0
+  }));
+
+  recipes.unshift({
+    id:"rec_" + Date.now(),
+    name,
+    volume:parseFloat(document.getElementById("volumeInput").value) || 10,
+    liquidId:document.getElementById("liquidSelect").value,
+    yeastId:document.getElementById("yeastSelect").value,
+    sugars:sugarEntries,
+    abv:document.getElementById("resAbv").textContent
+  });
+
+  saveData();
+  renderRecipes();
+  document.getElementById("recipeNameInput").value = "";
+}
+
+function loadRecipe(id) {
+  const rec = recipes.find(r => r.id === id);
+  if (!rec) return;
+
+  document.getElementById("volumeInput").value = rec.volume;
+
+  renderSelects(rec.liquidId,rec.yeastId);
+
+  const container = document.getElementById("sugarList");
+  container.innerHTML = "";
+
+  if (rec.sugars && rec.sugars.length) {
+    rec.sugars.forEach(s => addSugarRow(s.id,s.grams));
+  } else {
+    addSugarRow("sucrose",0);
+  }
+
+  calculate();
+}
+
+function deleteRecipe(id) {
+  if (!confirm("Dieses Rezept wirklich löschen?")) return;
+
+  recipes = recipes.filter(r => r.id !== id);
+  saveData();
+  renderRecipes();
+}
+
+function renderRecipes() {
+  const list = document.getElementById("recipeList");
+
+  if (!recipes.length) {
+    list.textContent = "Noch keine Rezepte gespeichert.";
+    return;
+  }
+
+  list.innerHTML = recipes.map(r => `
+    <div class="recipe-item">
+      <div class="recipe-info">
+        <h4>${escapeHTML(r.name)}</h4>
+        <p>${r.volume} Liter · Alkohol: ${escapeHTML(r.abv || "–")}</p>
+      </div>
+      <div class="recipe-actions">
+        <button class="btn-secondary btn-small"
+          data-action="load" data-id="${escapeHTML(r.id)}">
+          Laden
+        </button>
+        <button class="btn-danger btn-small"
+          data-action="delete" data-id="${escapeHTML(r.id)}">
+          ✕
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+document.getElementById("recipeList").addEventListener("click",event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const id = button.dataset.id;
+
+  if (button.dataset.action === "load") loadRecipe(id);
+  if (button.dataset.action === "delete") deleteRecipe(id);
+});
+
+document.getElementById("volumeInput").addEventListener("input",calculate);
+document.getElementById("liquidSelect").addEventListener("change",calculate);
+document.getElementById("yeastSelect").addEventListener("change",calculate);
+
+loadData();
+renderSelects("apple","cider");
+addSugarRow("sucrose",500);
+renderRecipes();
+calculate();
+</script>
+
+</body>
+</html>
