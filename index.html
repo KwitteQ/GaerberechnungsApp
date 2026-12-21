@@ -379,3 +379,9 @@
     <div class="custom-drawer" id="drawerYeast">
       <label>Neuen Hefestamm dauerhaft speichern</label>
       <div class="custom-grid">
+window.addEventListener('load', () => {
+navigator.serviceWorker.register('./sw.js')
+.then(() => console.log('Service Worker aktiv'))
+.catch(err => console.error('SW Fehler:', err));
+});
+}
