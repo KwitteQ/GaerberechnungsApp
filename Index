@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Offline-Rechner für alkoholische Gärung, Stammwürze, Alkoholgehalt und Restzucker.">
+  <title>GärRechner Pro</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #162032;
+      --bg-input: #0f172a;
+      --border: #283548;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-text: #0b1120;
+      --danger: #ef4444;
+      --success: #10b981;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding: 16px;
+      padding-bottom: 48px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    .badge-offline {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    /* Ergebnis-Dashboard (oben fixiert/prominent) */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stat-box.highlight {
+      border-color: var(--accent);
+      background: linear-gradient(145deg, #1e293b, #231f18);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stat-box.highlight .stat-value {
+      color: var(--accent);
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      min-height: 48px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 1rem;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      min-height: 48px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 10px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background: #243249;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-small {
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      min-width: 48px;
+      padding: 0;
+    }
+
+    /* Zucker-Zeilen */
+    .sugar-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 48px;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    /* Aufklappbare Formulare für eigene Zutaten */
+    .custom-drawer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+
+    .custom-drawer.open {
+      display: block;
+    }
+
+    .custom-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr auto;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Gespeicherte Rezepte */
+    .recipe-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .recipe-info h4 {
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .recipe-info p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .recipe-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .warning-text {
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-top: 8px;
+      display: none;
+    }
+
+    @media (max-width: 420px) {
+      .sugar-row {
+        grid-template-columns: 1fr 95px 44px;
+      }
+      .custom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🍷 GärRechner Pro</h1>
+    <span class="badge-offline" id="netStatus">Offline-bereit</span>
+  </header>
+
+  <!-- Live-Berechnung -->
+  <section class="results-grid" aria-label="Berechnete Werte">
+    <div class="stat-box highlight">
+      <div class="stat-label">Erwarteter Alkohol</div>
+      <div class="stat-value" id="resAbv">0,0 %</div>
+      <div class="stat-sub" id="resAbvSub">Max. Hefe: 12 %</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Stammwürze</div>
+      <div class="stat-value" id="resOechsle">0 °Oe</div>
+      <div class="stat-sub" id="resSg">SG 1.000</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Gesamtzucker</div>
+      <div class="stat-value" id="resTotalSugar">0 g/l</div>
+      <div class="stat-sub" id="resTotalSugarAbs">0 g gesamt</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Restzucker (ca.)</div>
+      <div class="stat-value" id="resResidual">0 g/l</div>
+      <div class="stat-sub" id="resTaste">Trocken</div>
+    </div>
+  </section>
+
+  <!-- 1. Ansatzmenge & Flüssigkeit -->
+  <section class="card">
+    <div class="card-header">
+      <span class="card-title">1. Basis & Ansatzmenge</span>
+      <button type="button" class="btn-secondary btn-small" onclick="toggleDrawer('drawerLiquid')">+ Eigene Basis</button>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label for="volumeInput">Gesamtmenge (Liter)</label>
+        <input type="number" id="volumeInput" value="10" min="0.1" step="0.1" inputmode="decimal">
+      </div>
+      <div>
+        <label for="liquidSelect">Flüssigkeit (g/l Zucker)</label>
+        <select id="liquidSelect"></select>
+      </div>
+    </div>
+
+    <div class="custom-drawer" id="drawerLiquid">
+      <label>Neue Flüssigkeit dauerhaft speichern</label>
+      <div class="custom-grid">
+        <input type="text" id="newLiquidName" placeholder="z.B. Birnensaft">
+        <input type="number" id="newLiquidSugar" placeholder="g/l" min="0" step="1" inputmode="decimal">
+        <button type="button" class="btn-primary" onclick="addCustomLiquid()">Speichern</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Zuckerzugabe -->
+  <section class="card">
+    <div class="card-header">
+      <span class="card-title">2. Zuckerzugabe</span>
+      <button type="button" class="btn-secondary btn-small" onclick="toggleDrawer('drawerSugar')">+ Eigener Zucker</button>
+    </div>
+
+    <div id="sugarList"></div>
+
+    <button type="button" class="btn-secondary" style="width:100%; margin-top:4px;" onclick="addSugarRow()">
+      + Weitere Zuckerart hinzufügen
+    </button>
+
+    <div class="custom-drawer" id="drawerSugar">
+      <label>Neue Zuckerart dauerhaft speichern</label>
+      <div class="custom-grid">
+        <input type="text" id="newSugarName" placeholder="z.B. Agavendicksaft">
+        <input type="number" id="newSugarFerm" placeholder="% vergärbar" min="1" max="100" step="1" inputmode="decimal">
+        <button type="button" class="btn-primary" onclick="addCustomSugar()">Speichern</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Hefestamm -->
+  <section class="card">
+    <div class="card-header">
+      <span class="card-title">3. Hefestamm</span>
+      <button type="button" class="btn-secondary btn-small" onclick="toggleDrawer('drawerYeast')">+ Eigene Hefe</button>
+    </div>
+
+    <label for="yeastSelect">Hefe & Alkoholtoleranz (% Vol.)</label>
+    <select id="yeastSelect"></select>
